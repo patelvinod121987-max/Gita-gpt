@@ -1,0 +1,878 @@
+<p>
+    &lt;!DOCTYPE html&gt;
+</p>
+<p>
+    &lt;html lang="en" class="light"&gt;
+</p>
+<p>
+    &lt;head&gt;
+</p>
+<p>
+        &lt;meta charset="UTF-8"&gt;
+</p>
+<p>
+        &lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"&gt;
+</p>
+<p>
+        &lt;title&gt;Universal AI Chat Interface&lt;/title&gt;
+</p>
+<p>
+</p>
+<p>
+        &lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;
+</p>
+<p>
+        &lt;script&gt;
+</p>
+<p>
+            tailwind.config = {
+</p>
+<p>
+                darkMode: 'class',
+</p>
+<p>
+                theme: {
+</p>
+<p>
+                    extend: {
+</p>
+<p>
+                        colors: {
+</p>
+<p>
+                            gemini: {
+</p>
+<p>
+                                50: '#f0f4f9',
+</p>
+<p>
+                                100: '#e1e3e1',
+</p>
+<p>
+                                800: '#1e1f20',
+</p>
+<p>
+                                900: '#131314'
+</p>
+<p>
+                            }
+</p>
+<p>
+                        }
+</p>
+<p>
+                    }
+</p>
+<p>
+                }
+</p>
+<p>
+            }
+</p>
+<p>
+        &lt;/script&gt;
+</p>
+<p>
+        &lt;script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"&gt;&lt;/script&gt;
+</p>
+<p>
+        &lt;style&gt;
+</p>
+<p>
+            /* Base Reset &amp; Mobile Optimizations */
+</p>
+<p>
+            html, body {
+</p>
+<p>
+                height: 100%;
+</p>
+<p>
+                overscroll-behavior-y: none;
+</p>
+<p>
+            }
+</p>
+<p>
+</p>
+<p>
+            /* Markdown Styles Overrides */
+</p>
+<p>
+            .prose p { margin-bottom: 0.75em; }
+</p>
+<p>
+            .prose pre { background-color: #1e1e1e; color: #fff; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; margin-top: 0.5rem; margin-bottom: 0.5rem;}
+</p>
+<p>
+            .prose code { background-color: rgba(150,150,150,0.2); padding: 0.2rem 0.4rem; border-radius: 0.25rem; font-family: monospace; font-size: 0.875em; }
+</p>
+<p>
+            .prose ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 0.5rem; }
+</p>
+<p>
+            .prose ol { list-style-type: decimal; margin-left: 1.5rem; margin-bottom: 0.5rem; }
+</p>
+<p>
+            .prose a { color: #3b82f6; text-decoration: underline; }
+</p>
+<p>
+            .prose h1, .prose h2, .prose h3 { font-weight: bold; margin-top: 1em; margin-bottom: 0.5em; }
+</p>
+<p>
+            /* Scrollbar Styling */
+</p>
+<p>
+            ::-webkit-scrollbar { width: 6px; }
+</p>
+<p>
+            ::-webkit-scrollbar-track { background: transparent; }
+</p>
+<p>
+            ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.5); border-radius: 10px; }
+</p>
+<p>
+            ::-webkit-scrollbar-thumb:hover { background: rgba(107, 114, 128, 0.8); }
+</p>
+<p>
+            /* Typing Animation */
+</p>
+<p>
+            .typing-indicator span {
+</p>
+<p>
+                display: inline-block;
+</p>
+<p>
+                width: 6px;
+</p>
+<p>
+                height: 6px;
+</p>
+<p>
+                background-color: currentColor;
+</p>
+<p>
+                border-radius: 50%;
+</p>
+<p>
+                margin: 0 2px;
+</p>
+<p>
+                animation: bounce 1.4s infinite ease-in-out both;
+</p>
+<p>
+            }
+</p>
+<p>
+            .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+</p>
+<p>
+            .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+</p>
+<p>
+            @keyframes bounce {
+</p>
+<p>
+                0%, 80%, 100% { transform: scale(0); }
+</p>
+<p>
+                40% { transform: scale(1); }
+</p>
+<p>
+            }
+</p>
+<p>
+            /* Sidebar Transition */
+</p>
+<p>
+            #sidebar { transition: transform 0.3s ease-in-out; }
+</p>
+<p>
+</p>
+<p>
+            /* Loader */
+</p>
+<p>
+            #loading {
+</p>
+<p>
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+</p>
+<p>
+                background: #ffffff; display: flex; flex-direction: column;
+</p>
+<p>
+                justify-content: center; align-items: center; z-index: 9999;
+</p>
+<p>
+            }
+</p>
+<p>
+            .dark #loading { background: #131314; color: white; }
+</p>
+<p>
+        &lt;/style&gt;
+</p>
+<p>
+    &lt;/head&gt;
+</p>
+<p>
+    &lt;body class="bg-white dark:bg-gemini-900 text-gray-800 dark:text-gray-200 antialiased selection:bg-blue-200 dark:selection:bg-blue-900 flex flex-col min-h-screen"&gt;
+</p>
+<p>
+        &lt;div id="loading"&gt;
+</p>
+<p>
+            &lt;svg class="animate-spin h-10 w-10 text-blue-500 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"&gt;
+</p>
+<p>
+                &lt;circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"&gt;&lt;/circle&gt;
+</p>
+<p>
+                &lt;path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"&gt;&lt;/path&gt;
+</p>
+<p>
+            &lt;/svg&gt;
+</p>
+<p>
+            &lt;h2 class="text-xl font-semibold"&gt;Loading App...&lt;/h2&gt;
+</p>
+<p>
+            &lt;p class="text-sm text-gray-500 dark:text-gray-400 mt-2"&gt;Initializing environment&lt;/p&gt;
+</p>
+<p>
+        &lt;/div&gt;
+</p>
+<p>
+        &lt;div id="app-container" class="hidden flex-1 flex flex-row h-full w-full overflow-hidden relative"&gt;
+</p>
+<p>
+</p>
+<p>
+            &lt;div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden" onclick="toggleSidebar()"&gt;&lt;/div&gt;
+</p>
+<p>
+            &lt;aside id="sidebar" class="fixed lg:static inset-y-0 left-0 w-72 bg-gemini-50 dark:bg-gemini-800 z-50 flex flex-col transform -translate-x-full lg:translate-x-0 h-full border-r border-gray-200 dark:border-gray-700"&gt;
+</p>
+<p>
+                &lt;div class="p-4 flex items-center justify-between"&gt;
+</p>
+<p>
+                    &lt;button onclick="createNewChat()" class="flex-1 flex items-center justify-center gap-2 bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 py-2.5 px-4 rounded-full shadow-sm border border-gray-200 dark:border-gray-600 transition-colors"&gt;
+</p>
+<p>
+                        &lt;svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"&gt;&lt;/path&gt;&lt;/svg&gt;
+</p>
+<p>
+                        &lt;span class="font-medium"&gt;New Chat&lt;/span&gt;
+</p>
+<p>
+                    &lt;/button&gt;
+</p>
+<p>
+                    &lt;button onclick="toggleSidebar()" class="lg:hidden ml-2 p-2 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full"&gt;
+</p>
+<p>
+                        &lt;svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"&gt;&lt;/path&gt;&lt;/svg&gt;
+</p>
+<p>
+                    &lt;/button&gt;
+</p>
+<p>
+                &lt;/div&gt;
+</p>
+<p>
+</p>
+<p>
+                &lt;div class="flex-1 overflow-y-auto p-3 space-y-1" id="chat-history-list"&gt;
+</p>
+<p>
+                    &lt;/div&gt;
+</p>
+<p>
+                &lt;div class="p-4 border-t border-gray-200 dark:border-gray-700"&gt;
+</p>
+<p>
+                    &lt;button onclick="openSettings()" class="w-full flex items-center gap-3 p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors"&gt;
+</p>
+<p>
+                        &lt;svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"&gt;&lt;/path&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"&gt;&lt;/path&gt;&lt;/svg&gt;
+</p>
+<p>
+                        &lt;span&gt;Settings&lt;/span&gt;
+</p>
+<p>
+                    &lt;/button&gt;
+</p>
+<p>
+                &lt;/div&gt;
+</p>
+<p>
+            &lt;/aside&gt;
+</p>
+<p>
+            &lt;main class="flex-1 flex flex-col w-full h-full min-w-0"&gt;
+</p>
+<p>
+                &lt;header class="h-14 flex items-center justify-between px-4 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gemini-900 z-10 sticky top-0"&gt;
+</p>
+<p>
+                    &lt;div class="flex items-center gap-3"&gt;
+</p>
+<p>
+                        &lt;button onclick="toggleSidebar()" class="lg:hidden p-2 -ml-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"&gt;
+</p>
+<p>
+                            &lt;svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"&gt;&lt;/path&gt;&lt;/svg&gt;
+</p>
+<p>
+                        &lt;/button&gt;
+</p>
+<p>
+                        &lt;h1 id="current-chat-title" class="font-semibold text-lg truncate max-w-[200px] sm:max-w-md"&gt;New Chat&lt;/h1&gt;
+</p>
+<p>
+                    &lt;/div&gt;
+</p>
+<p>
+                    &lt;button onclick="toggleTheme()" class="p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors" title="Toggle Dark Mode"&gt;
+</p>
+<p>
+                        &lt;svg id="theme-icon-dark" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"&gt;&lt;/path&gt;&lt;/svg&gt;
+</p>
+<p>
+                        &lt;svg id="theme-icon-light" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"&gt;&lt;/path&gt;&lt;/svg&gt;
+</p>
+<p>
+                    &lt;/button&gt;
+</p>
+<p>
+                &lt;/header&gt;
+</p>
+<p>
+                &lt;div id="chat-container" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 flex flex-col scroll-smooth pb-32"&gt;
+</p>
+<p>
+                    &lt;/div&gt;
+</p>
+<p>
+                &lt;div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-white via-white to-transparent dark:from-gemini-900 dark:via-gemini-900 pt-6 pb-4 px-4 sm:px-6"&gt;
+</p>
+<p>
+                    &lt;div class="max-w-4xl mx-auto w-full relative"&gt;
+</p>
+<p>
+</p>
+<p>
+                        &lt;div id="image-preview-container" class="hidden mb-2 relative inline-block"&gt;
+</p>
+<p>
+                            &lt;img id="image-preview" src="" alt="Preview" class="h-16 w-16 object-cover rounded-lg border border-gray-300 dark:border-gray-600 shadow-sm"&gt;
+</p>
+<p>
+                            &lt;button onclick="removeImage()" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 shadow hover:bg-red-600"&gt;
+</p>
+<p>
+                                &lt;svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"&gt;&lt;/path&gt;&lt;/svg&gt;
+</p>
+<p>
+                            &lt;/button&gt;
+</p>
+<p>
+                        &lt;/div&gt;
+</p>
+<p>
+                        &lt;form id="chat-form" class="relative flex items-end gap-2 bg-gemini-50 dark:bg-gemini-800 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm p-1.5 focus-within:ring-1 focus-within:ring-blue-500 transition-all"&gt;
+</p>
+<p>
+</p>
+<p>
+                            &lt;label for="image-upload" class="cursor-pointer p-3 text-gray-500 hover:text-blue-500 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full transition-colors shrink-0"&gt;
+</p>
+<p>
+                                &lt;svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"&gt;&lt;/path&gt;&lt;/svg&gt;
+</p>
+<p>
+                            &lt;/label&gt;
+</p>
+<p>
+                            &lt;input type="file" id="image-upload" accept="image/*" class="hidden" onchange="handleImageUpload(event)"&gt;
+</p>
+<p>
+                            &lt;textarea id="message-input" rows="1" class="w-full max-h-48 py-3 px-2 bg-transparent border-none focus:ring-0 resize-none outline-none text-gray-800 dark:text-gray-100 placeholder-gray-500" placeholder="Type a message..." oninput="autoResize(this)" onkeydown="handleEnter(event)"&gt;&lt;/textarea&gt;
+</p>
+<p>
+</p>
+<p>
+                            &lt;button type="submit" id="send-btn" class="p-3 text-blue-500 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-full transition-colors disabled:opacity-50 shrink-0"&gt;
+</p>
+<p>
+                                &lt;svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"&gt;&lt;path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"&gt;&lt;/path&gt;&lt;/svg&gt;
+</p>
+<p>
+                            &lt;/button&gt;
+</p>
+<p>
+                        &lt;/form&gt;
+</p>
+<p>
+                        &lt;p class="text-xs text-center text-gray-500 mt-2"&gt;AI can make mistakes. Verify important information.&lt;/p&gt;
+</p>
+<p>
+                    &lt;/div&gt;
+</p>
+<p>
+                &lt;/div&gt;
+</p>
+<p>
+            &lt;/main&gt;
+</p>
+<p>
+        &lt;/div&gt;
+</p>
+<p>
+        &lt;div id="settings-modal" class="fixed inset-0 bg-black/50 z-[100] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300"&gt;
+</p>
+<p>
+            &lt;div class="bg-white dark:bg-gemini-900 rounded-2xl shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-300" id="settings-modal-content"&gt;
+</p>
+<p>
+                &lt;div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center"&gt;
+</p>
+<p>
+                    &lt;h2 class="text-xl font-semibold"&gt;Settings&lt;/h2&gt;
+</p>
+<p>
+                    &lt;button onclick="closeSettings()" class="text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded-full"&gt;
+</p>
+<p>
+                        &lt;svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"&gt;&lt;/path&gt;&lt;/svg&gt;
+</p>
+<p>
+                    &lt;/button&gt;
+</p>
+<p>
+                &lt;/div&gt;
+</p>
+<p>
+                &lt;div class="p-6 space-y-4"&gt;
+</p>
+<p>
+                    &lt;div&gt;
+</p>
+<p>
+                        &lt;label class="block text-sm font-medium mb-1"&gt;OpenRouter API Key&lt;/label&gt;
+</p>
+<p>
+                        &lt;input type="password" id="api-key-input" class="w-full p-2.5 bg-gray-50 dark:bg-gemini-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="sk-or-v1-..."&gt;
+</p>
+<p>
+                    &lt;/div&gt;
+</p>
+<p>
+                    &lt;div&gt;
+</p>
+<p>
+                        &lt;label class="block text-sm font-medium mb-1"&gt;Model Name&lt;/label&gt;
+</p>
+<p>
+                        &lt;input type="text" id="model-input" class="w-full p-2.5 bg-gray-50 dark:bg-gemini-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="deepseek/deepseek-r1:free"&gt;
+</p>
+<p>
+                        &lt;p class="text-xs text-gray-500 mt-1"&gt;Note: Use a vision model (like google/gemini-2.5-flash) if sending images.&lt;/p&gt;
+</p>
+<p>
+                    &lt;/div&gt;
+</p>
+<p>
+                    &lt;div&gt;
+</p>
+<p>
+                        &lt;label class="block text-sm font-medium mb-1"&gt;System Prompt (Global)&lt;/label&gt;
+</p>
+<p>
+                        &lt;textarea id="system-prompt-input" rows="3" class="w-full p-2.5 bg-gray-50 dark:bg-gemini-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none resize-none" placeholder="You are a helpful assistant..."&gt;&lt;/textarea&gt;
+</p>
+<p>
+                    &lt;/div&gt;
+</p>
+<p>
+                &lt;/div&gt;
+</p>
+<p>
+                &lt;div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700 flex justify-end gap-2"&gt;
+</p>
+<p>
+                    &lt;button onclick="closeSettings()" class="px-4 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"&gt;Cancel&lt;/button&gt;
+</p>
+<p>
+                    &lt;button onclick="saveSettings()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"&gt;Save Details&lt;/button&gt;
+</p>
+<p>
+                &lt;/div&gt;
+</p>
+<p>
+            &lt;/div&gt;
+</p>
+<p>
+        &lt;/div&gt;
+</p>
+<p>
+        &lt;div id="rename-modal" class="fixed inset-0 bg-black/50 z-[100] hidden flex items-center justify-center p-4"&gt;
+</p>
+<p>
+            &lt;div class="bg-white dark:bg-gemini-900 rounded-xl shadow-xl w-full max-w-sm p-6"&gt;
+</p>
+<p>
+                &lt;h3 class="text-lg font-semibold mb-4"&gt;Rename Chat&lt;/h3&gt;
+</p>
+<p>
+                &lt;input type="text" id="rename-input" class="w-full p-2 bg-gray-50 dark:bg-gemini-800 border border-gray-300 dark:border-gray-600 rounded-lg mb-4 outline-none focus:ring-2 focus:ring-blue-500"&gt;
+</p>
+<p>
+                &lt;div class="flex justify-end gap-2"&gt;
+</p>
+<p>
+                    &lt;button onclick="closeRenameModal()" class="px-4 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"&gt;Cancel&lt;/button&gt;
+</p>
+<p>
+                    &lt;button onclick="confirmRename()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"&gt;Rename&lt;/button&gt;
+</p>
+<p>
+                &lt;/div&gt;
+</p>
+<p>
+            &lt;/div&gt;
+</p>
+<p>
+        &lt;/div&gt;
+</p>
+<p>
+        &lt;script&gt;
+</p>
+<p>
+            // State Management
+</p>
+<p>
+            let appState = {
+</p>
+<p>
+                chats: [],
+</p>
+<p>
+                currentChatId: null,
+</p>
+<p>
+                settings: {
+</p>
+<p>
+                    apiKey: '',
+</p>
+<p>
+                    model: 'deepseek/deepseek-r1:free',
+</p>
+<p>
+                    systemPrompt: 'You are a helpful and harmless AI Assistant.',
+</p>
+<p>
+                    theme: 'light'
+</p>
+<p>
+                },
+</p>
+<p>
+                currentImageBase64: null,
+</p>
+<p>
+                chatToRename: null,
+</p>
+<p>
+                isGenerating: false,
+</p>
+<p>
+                abortController: null
+</p>
+<p>
+            };
+</p>
+<p>
+            const DOM = {
+</p>
+<p>
+                loading: document.getElementById('loading'),
+</p>
+<p>
+                appContainer: document.getElementById('app-container'),
+</p>
+<p>
+                chatContainer: document.getElementById('chat-container'),
+</p>
+<p>
+                chatList: document.getElementById('chat-history-list'),
+</p>
+<p>
+                chatForm: document.getElementById('chat-form'),
+</p>
+<p>
+                msgInput: document.getElementById('message-input'),
+</p>
+<p>
+                sendBtn: document.getElementById('send-btn'),
+</p>
+<p>
+                chatTitle: document.getElementById('current-chat-title'),
+</p>
+<p>
+                sidebar: document.getElementById('sidebar'),
+</p>
+<p>
+                sidebarOverlay: document.getElementById('sidebar-overlay'),
+</p>
+<p>
+                settingsModal: document.getElementById('settings-modal'),
+</p>
+<p>
+                settingsContent: document.getElementById('settings-modal-content'),
+</p>
+<p>
+                renameModal: document.getElementById('rename-modal'),
+</p>
+<p>
+                imagePreviewContainer: document.getElementById('image-preview-container'),
+</p>
+<p>
+                imagePreview: document.getElementById('image-preview'),
+</p>
+<p>
+                imageUploadInput: document.getElementById('image-upload')
+</p>
+<p>
+            };
+</p>
+<p>
+            // Initialize App
+</p>
+<p>
+            function initApp() {
+</p>
+<p>
+                try {
+</p>
+<p>
+                    loadData();
+</p>
+<p>
+                    applyTheme(appState.settings.theme);
+</p>
+<p>
+                    renderChatList();
+</p>
+<p>
+</p>
+<p>
+                    if (appState.chats.length === 0) {
+</p>
+<p>
+                        createNewChat();
+</p>
+<p>
+                    } else if (!appState.currentChatId) {
+</p>
+<p>
+                        selectChat(appState.chats[0].id);
+</p>
+<p>
+                    } else {
+</p>
+<p>
+                        selectChat(appState.currentChatId);
+</p>
+<p>
+                    }
+</p>
+<p>
+                    // Setup marked.js options securely
+</p>
+<p>
+                    marked.setOptions({
+</p>
+<p>
+                        breaks: true,
+</p>
+<p>
+                        gfm: true
+</p>
+<p>
+                    });
+</p>
+<p>
+                    // Hide loader, show app
+</p>
+<p>
+                    setTimeout(() =&gt; {
+</p>
+<p>
+                        DOM.loading.style.display = 'none';
+</p>
+<p>
+                        DOM.appContainer.classList.remove('hidden');
+</p>
+<p>
+                    }, 500);
+</p>
+<p>
+                } catch (error) {
+</p>
+<p>
+                    console.error("Initialization Error:", error);
+</p>
+<p>
+                    DOM.loading.innerHTML = `&lt;p class="text-red-500 font-bold p-4"&gt;Error loading app: ${error.message}&lt;/p&gt;`;
+</p>
+<p>
+                }
+</p>
+<p>
+            }
+</p>
+<p>
+            // LocalStorage Management
+</p>
+<p>
+            function loadData() {
+</p>
+<p>
+                const savedChats = localStorage.getItem('geminiClone_chats');
+</p>
+<p>
+                const savedSettings = localStorage.getItem('geminiClone_settings');
+</p>
+<p>
+                const savedCurrentChatId = localStorage.getItem('geminiClone_currentChatId');
+</p>
+<p>
+                if (savedChats) appState.chats = JSON.parse(savedChats);
+</p>
+<p>
+                if (savedSettings) appState.settings = { ...appState.settings, ...JSON.parse(savedSettings) };
+</p>
+<p>
+                if (savedCurrentChatId) appState.currentChatId = savedCurrentChatId;
+</p>
+<p>
+            }
+</p>
+<p>
+            function saveData() {
+</p>
+<p>
+                try {
+</p>
+<p>
+                    localStorage.setItem('geminiClone_chats', JSON.stringify(appState.chats));
+</p>
+<p>
+                    localStorage.setItem('geminiClone_settings', JSON.stringify(appState.settings));
+</p>
+<p>
+                    if (appState.currentChatId) {
+</p>
+<p>
+                        localStorage.setItem('geminiClone_currentChatId', appState.currentChatId);
+</p>
+<p>
+                    }
+</p>
+<p>
+                } catch (e) {
+</p>
+<p>
+                    console.warn("Storage quota exceeded or storage error (संजयन त्रुटि). Consider clearing old chats or images.");
+</p>
+<p>
+                    alert("Storage limit reached! Please delete old chats with images to save new messages.");
+</p>
+<p>
+                }
+</p>
+<p>
+            }
+</p>
+<p>
+            // Theme Management
+</p>
+<p>
+            function toggleTheme() {
+</p>
+<p>
+                const newTheme = appState.settings.theme === 'light' ? 'dark' : 'light';
+</p>
+<p>
+                applyTheme(newTheme);
+</p>
+<p>
+                appState.settings.theme = newTheme;
+</p>
+<p>
+                saveData();
+</p>
+<p>
+            }
+</p>
+<p>
+            function applyTheme(theme) {
+</p>
+<p>
+                if (theme === 'dark') {
+</p>
+<p>
+                    document.documentElement.classList.add('dark');
+</p>
+<p>
+                } else {
+</p>
+<p>
+                    document.documentElement.classList.remove('dark');
+</p>
+<p>
+                }
+</p>
+<p>
+            }
+</p>
+<p>
+            // Mobile Sidebar
+</p>
+<p>
+            function toggleSidebar() {
+</p>
+<p>
+                const isClosed = DOM.sidebar.classList.contains('-translate-x-full');
+</p>
+<p>
+                if (isClosed) {
+</p>
+<p>
+                    DOM.sidebar.classList.remove('-translate-x-full');
+</p>
+<p>
+                    DOM.sidebarOverlay.classList.remove('hidden');
+</p>
+<p>
+                } else {
+</p>
+<p>
+                    DOM.sidebar.classList.add('-translate-x-full');
+</p>
+<p>
+                    DOM.sidebarOverlay.classList.add('hidden');
+</p>
+<p>
+                }
+</p>
+<p>
+            }
+</p>
+<p>
+</p>
